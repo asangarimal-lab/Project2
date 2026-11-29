@@ -44,9 +44,10 @@ The data directory is optional. If you leave it off, the program reads data/.
     ./campus testdata/department-invalid
 
 Menu
-1 and 2 are the facility options. 3, 4, and 5 are the graph options.
+1 and 2 are the facility options. 3, 4 And 5 are the graph options:
+view the graph, show counts and degrees and find buildings (BFS).
 6 through 9 are the department options: add, search, hierarchy, and preorder.
-0 exits.
-Type a full line at every prompt. Names and IDs can include spaces.
-A blank line, a word, or a number that is not on the menu prints an error
-and shows the menu again.
+0 Exits.
+Type a line at every prompt. Names and IDs can include spaces.
+A blank line, a word or a number that is not, on the menu prints an error
+Shows the menu again.
