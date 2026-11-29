@@ -1,6 +1,7 @@
 Milestone 1 tests for the facility and graph modules
 Run from the project root after make.
 Tests 1 to 8 cover facilities and the hash table. Tests 9 to 15 cover the campus graph and BFS.
+Tests 20 to 26 cover shortest path and the connectivity report.
 Anugrah's department tree tests are in the last section of this file.
 
 Test 1
@@ -235,4 +236,57 @@ Description: [M1] ID search still uses the hash table after the Final menu chang
 Input: ./campus data, option 2 with F004 and f004, option 5, option 7 with Library, option 12.
 Expected: Both IDs find Computer Lab A. The graph lists Observatory as (no connections). BFS from Library reaches 6 of 7. Preorder still starts University -> College of Engineering -> Computer Science.
 Actual: Those results printed. Load line still said capacity 11, entries 10, collisions 1.
+Result: Pass
+
+Final graph tests, run on feature/sebastian-final-graph.
+The Final menu numbers are in effect: view graph is 5, counts and degrees are 6,
+BFS reachability is 7, shortest path is 8, and the connectivity report is 17.
+
+Test 20
+Description: [Final] The Milestone 1 graph features still work under the Final menu numbers.
+Input: ./campus data, option 5, option 6, option 7 with Library, option 7 with observatory, option 7 with Nowhere.
+Expected: The graph lists neighbors in file order and Observatory shows (no connections). Total buildings 7, total connections 6, degrees 2, 3, 2, 1, 2, 2, 0. BFS from Library gives Library 0, Student Union 1, Business Building 1, Science Building 2, Gym 2, Engineering Building 3, Reachable: 6 of 7. BFS from observatory reaches only Observatory, 1 of 7. Nowhere is an unknown-building error.
+Actual: All of those printed as expected. Nowhere printed "Error: unknown building Nowhere".
+Result: Pass
+
+Test 21
+Description: [Final] Shortest path on the sample data: a longer route, a tie, the same building, and no route.
+Input: ./campus data, option 8 with Library then Engineering Building, Library then Gym, Library then Library, Library then Observatory.
+Expected: Library to Engineering Building prints Library, Student Union, Science Building, Engineering Building, one per line, then 3 connections. Library to Gym has two routes of 2 connections, and Student Union is Library's first neighbor, so it prints Library, Student Union, Gym and 2 connections. Library to Library prints Library and 0 connections. Library to Observatory says no path exists.
+Actual: Engineering Building printed the four buildings and "Number of connections: 3". Gym printed Library, Student Union, Gym and "Number of connections: 2". Library to Library printed Library and "Number of connections: 0". Observatory printed "No path exists between Library and Observatory."
+Result: Pass
+
+Test 22
+Description: [Final] Shortest path input errors and name matching.
+Input: ./campus data, option 8 with Nowhere then Gym, Library then Atlantis, Nowhere then Atlantis, and a line of spaces as the start. Then option 8 with "  library  " then "  GYM  ".
+Expected: Each unknown building is named in an error and the program returns to the menu. When both are unknown, both are named. A blank start is an error and no destination prompt follows. The padded lowercase names still give Library, Student Union, Gym and 2 connections.
+Actual: "Error: unknown building Nowhere", then "Error: unknown building Atlantis", then both lines for the third try. The blank start printed "Error: building name cannot be blank." The padded names printed Library, Student Union, Gym and "Number of connections: 2".
+Result: Pass
+
+Test 23
+Description: [Final] Two equally short routes in our own data, where neighbor order picks the path, and a building with no route.
+Input: ./campus testdata/graph_tie, option 8 with Start Hall then End Hall, then Start Hall then Far Annex.
+Expected: Start Hall connects to North Path first and South Path second, and both reach End Hall in 2 connections. The path is Start Hall, North Path, End Hall with 2 connections. Far Annex has no connections, so there is no path.
+Actual: Printed Start Hall, North Path, End Hall and "Number of connections: 2". Far Annex printed "No path exists between Start Hall and Far Annex."
+Result: Pass
+
+Test 24
+Description: [Final] Connectivity report on the sample data.
+Input: ./campus data, option 17.
+Expected: Total buildings 7, total connections 6, highest degree 3 with Student Union, isolated buildings Observatory, 2 connected components.
+Actual: Total buildings: 7. Total connections: 6. Highest degree (3): Student Union. Isolated buildings: Observatory. Connected components: 2.
+Result: Pass
+
+Test 25
+Description: [Final] Connectivity report with a tie for highest degree and an isolated building.
+Input: ./campus testdata/graph_degree_tie, option 17.
+Expected: Hub One and Hub Two each have 3 connections and no other building has more. Total buildings 6, total connections 5. Lonely is isolated. Two components: the five connected buildings and Lonely.
+Actual: Total buildings: 6. Total connections: 5. Highest degree (3): Hub One, Hub Two. Isolated buildings: Lonely. Connected components: 2.
+Result: Pass
+
+Test 26
+Description: [Final] Connectivity report and shortest path with no connections, no buildings, and a missing data directory.
+Input: ./campus testdata/graph_empty option 17. ./campus testdata/graph_nobuildings option 8 with Library then Gym, then option 17. ./campus testdata/missing option 17.
+Expected: graph_empty has 2 buildings and 0 connections, so both are isolated and tied for highest degree 0, with 2 components. With no buildings, shortest path and the report both say no buildings are loaded, and the report shows total buildings 0 and total connections 0. A missing directory behaves the same and the program does not crash.
+Actual: graph_empty printed Total buildings: 2, Total connections: 0, Highest degree (0): Alpha, Beta, Isolated buildings: Alpha, Beta, Connected components: 2. graph_nobuildings printed "No buildings are loaded." for the path, then "No buildings are loaded." with totals 0 for the report. The missing directory printed the same empty report. No crashes.
 Result: Pass
