@@ -1,0 +1,5 @@
+# North Path is listed first on purpose
+Start Hall|North Path
+Start Hall|South Path
+North Path|End Hall
+South Path|End Hall
