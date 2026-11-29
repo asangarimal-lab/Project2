@@ -218,6 +218,31 @@ void findReachableBuildings(const CampusGraph& graph) {
     graph.bfsReachable(startName);
 }
 
+// Asks for a start and a destination, then finds the shortest route.
+void findShortestPath(const CampusGraph& graph) {
+    cout << "Enter starting building: ";
+    string startName;
+    if (!getline(cin, startName)) {
+        return;
+    }
+    if (trim(startName).empty()) {
+        cout << "Error: building name cannot be blank." << endl;
+        return;
+    }
+
+    cout << "Enter destination building: ";
+    string destName;
+    if (!getline(cin, destName)) {
+        return;
+    }
+    if (trim(destName).empty()) {
+        cout << "Error: building name cannot be blank." << endl;
+        return;
+    }
+
+    graph.shortestPath(startName, destName);
+}
+
 int main(int argc, char* argv[]) {
     // Default folder is data/. Example: ./campus testdata/collision
     string dataDir = "data";
@@ -270,7 +295,7 @@ int main(int argc, char* argv[]) {
         } else if (choice == 7) {
             findReachableBuildings(graph);
         } else if (choice == 8) {
-            cout << "Shortest path is not available yet." << endl;
+            findShortestPath(graph);
         } else if (choice == 9) {
             addDepartment(departments);
         } else if (choice == 10) {
@@ -284,7 +309,7 @@ int main(int argc, char* argv[]) {
         } else if (choice == 16) {
             facilities.displayCategoryReport();
         } else if (choice == 17) {
-            cout << "Graph connectivity report is not available yet." << endl;
+            graph.connectivityReport();
         } else if (choice == 0) {
             running = false;
         } else {

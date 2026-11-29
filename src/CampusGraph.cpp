@@ -1,5 +1,6 @@
 // CampusGraph.cpp
-// Purpose: Adjacency list graph for the campus, plus connection loading and BFS.
+// Purpose: Adjacency list graph for the campus, plus connection loading, BFS,
+// shortest path, and the connectivity report.
 // Author: Sebastian
 
 #include <fstream>
@@ -201,4 +202,146 @@ void CampusGraph::bfsReachable(const string& startName) const {
     }
 
     cout << "Reachable: " << reachable << " of " << names.size() << " buildings" << endl;
+}
+
+// BFS that remembers where each building was reached from, so I can walk
+// back from the destination. Neighbor order decides which route is found first.
+void CampusGraph::shortestPath(const string& startName, const string& destName) const {
+    if (names.empty()) {
+        cout << "No buildings are loaded." << endl;
+        return;
+    }
+
+    int start = findBuilding(startName);
+    int dest = findBuilding(destName);
+    if (start == -1) {
+        cout << "Error: unknown building " << trim(startName) << endl;
+    }
+    if (dest == -1) {
+        cout << "Error: unknown building " << trim(destName) << endl;
+    }
+    if (start == -1 || dest == -1) {
+        return;
+    }
+
+    // same building, nothing to walk
+    if (start == dest) {
+        cout << names[start] << endl;
+        cout << "Number of connections: 0" << endl;
+        return;
+    }
+
+    vector<bool> visited(names.size(), false);
+    vector<int> cameFrom(names.size(), -1);
+    queue<int> toVisit;
+
+    visited[start] = true;
+    toVisit.push(start);
+
+    while (!toVisit.empty() && !visited[dest]) {
+        int current = toVisit.front();
+        toVisit.pop();
+
+        for (int i = 0; i < (int)adjList[current].size(); i++) {
+            int next = adjList[current][i];
+            if (!visited[next]) {
+                visited[next] = true;
+                cameFrom[next] = current;
+                toVisit.push(next);
+            }
+        }
+    }
+
+    if (!visited[dest]) {
+        cout << "No path exists between " << names[start] << " and " << names[dest] << "." << endl;
+        return;
+    }
+
+    // walk back from the destination, then flip it around
+    vector<int> path;
+    int step = dest;
+    while (step != -1) {
+        path.push_back(step);
+        step = cameFrom[step];
+    }
+
+    for (int i = (int)path.size() - 1; i >= 0; i--) {
+        cout << names[path[i]] << endl;
+    }
+    cout << "Number of connections: " << path.size() - 1 << endl;
+}
+
+// Everything in the report is worked out from the graph that was loaded.
+void CampusGraph::connectivityReport() const {
+    if (names.empty()) {
+        cout << "No buildings are loaded." << endl;
+        cout << "Total buildings: 0" << endl;
+        cout << "Total connections: 0" << endl;
+        return;
+    }
+
+    cout << "Total buildings: " << names.size() << endl;
+    cout << "Total connections: " << edgeCount << endl;
+
+    // find the biggest degree first, then list every building that has it
+    int highest = 0;
+    for (int i = 0; i < (int)names.size(); i++) {
+        if ((int)adjList[i].size() > highest) {
+            highest = (int)adjList[i].size();
+        }
+    }
+
+    cout << "Highest degree (" << highest << "): ";
+    bool first = true;
+    for (int i = 0; i < (int)names.size(); i++) {
+        if ((int)adjList[i].size() == highest) {
+            if (!first) {
+                cout << ", ";
+            }
+            cout << names[i];
+            first = false;
+        }
+    }
+    cout << endl;
+
+    cout << "Isolated buildings: ";
+    first = true;
+    for (int i = 0; i < (int)names.size(); i++) {
+        if (adjList[i].empty()) {
+            if (!first) {
+                cout << ", ";
+            }
+            cout << names[i];
+            first = false;
+        }
+    }
+    if (first) {
+        cout << "None";
+    }
+    cout << endl;
+
+    // every new unvisited building starts a new connected component
+    vector<bool> visited(names.size(), false);
+    int components = 0;
+    for (int i = 0; i < (int)names.size(); i++) {
+        if (visited[i]) {
+            continue;
+        }
+        components++;
+        queue<int> toVisit;
+        visited[i] = true;
+        toVisit.push(i);
+        while (!toVisit.empty()) {
+            int current = toVisit.front();
+            toVisit.pop();
+            for (int j = 0; j < (int)adjList[current].size(); j++) {
+                int next = adjList[current][j];
+                if (!visited[next]) {
+                    visited[next] = true;
+                    toVisit.push(next);
+                }
+            }
+        }
+    }
+    cout << "Connected components: " << components << endl;
 }

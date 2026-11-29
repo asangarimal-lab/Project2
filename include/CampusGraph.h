@@ -1,5 +1,6 @@
 // CampusGraph.h
-// Purpose: Undirected graph of campus buildings and walkways, with BFS.
+// Purpose: Undirected graph of campus buildings and walkways, with BFS,
+// shortest path, and the connectivity report.
 // Author: Sebastian
 
 #ifndef CAMPUSGRAPH_H
@@ -27,6 +28,12 @@ public:
 
     // BFS from the building the user typed. Prints order and distances.
     void bfsReachable(const string& startName) const;
+
+    // BFS from start to destination. Prints the path with the fewest connections.
+    void shortestPath(const string& startName, const string& destName) const;
+
+    // Prints totals, highest degree, isolated buildings, and component count.
+    void connectivityReport() const;
 
 private:
     vector<string> names;          // building names, in insertion order
