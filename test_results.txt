@@ -202,3 +202,37 @@ Actual: Error: cannot open file departments.txt, then
 departments.txt: 0 accepted, 0 rejected. Options 8 and 7 both printed
 Department tree is empty. and the menu kept working
 Result: PASS
+
+Final facility tests, run on feature/asanga-final-facilities.
+The Final menu numbers are in effect: name search is 3, category search is 4,
+and the category report is 16. Graph view is 5, degrees are 6, BFS is 7.
+Add department is 9, search is 10, hierarchy is 11, and preorder is 12.
+Earlier tests above were recorded on the Milestone 1 menu.
+
+Test 16
+Description: [Final] Name search is a case-insensitive partial match, in file order, with a count. A full name still matches. Blank input returns to the menu.
+Input: ./campus data, option 3, then "Room 101", "room 101", "Room", "Computer Lab", "xyz", and a blank line.
+Expected: Room 101 and room 101 each match 2 (F005 and F007). Room matches 4 (F001, F005, F007, F009). Computer Lab matches 2 (F004 and F006). xyz matches 0. A blank name is an error.
+Actual: Those match counts and records printed. xyz printed "No facilities matched that name." and "Matches: 0". A blank line printed "Error: facility name cannot be blank."
+Result: Pass
+
+Test 17
+Description: [Final] Category search is a whole-category match, ignoring case, in file order.
+Input: ./campus data, option 4, then Classroom, classroom, Computer Lab, Library, Recreation, Unknown, and a blank line.
+Expected: 3, 3, 2, 2, 1, and 0 matches. Blank is an error.
+Actual: Classroom and classroom each listed F005, F007, and F009, Matches: 3. Computer Lab listed F004 and F006, Matches: 2. Library listed F001 and F010, Matches: 2. Recreation listed F008, Matches: 1. Unknown printed no match and Matches: 0. Blank printed "Error: category cannot be blank."
+Result: Pass
+
+Test 18
+Description: [Final] Category report groups capitalization, keeps the first spelling, and prints one decimal. Empty data does not divide by zero.
+Input: ./campus data option 16, then ./campus testdata/categories option 16, then ./campus testdata/empty_facilities option 16.
+Expected: Sample report is Library 2 (20.0%), Tutoring Center 1 (10.0%), Student Services Office 1 (10.0%), Computer Lab 2 (20.0%), Classroom 3 (30.0%), Recreation 1 (10.0%), Total 10 (100.0%). Mixed spellings Library, library, and LIBRARY count as one category spelled Library, 3 (100.0%). Empty file prints total 0 and does not crash.
+Actual: The sample report matched those lines. testdata/categories printed "Library: 3 (100.0%)" and "Total: 3 (100.0%)". The empty file printed "No facilities are available." and "Total: 0".
+Result: Pass
+
+Test 19
+Description: [M1] ID search still uses the hash table after the Final menu change, and the graph and preorder still run.
+Input: ./campus data, option 2 with F004 and f004, option 5, option 7 with Library, option 12.
+Expected: Both IDs find Computer Lab A. The graph lists Observatory as (no connections). BFS from Library reaches 6 of 7. Preorder still starts University -> College of Engineering -> Computer Science.
+Actual: Those results printed. Load line still said capacity 11, entries 10, collisions 1.
+Result: Pass

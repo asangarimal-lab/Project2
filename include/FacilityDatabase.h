@@ -3,7 +3,7 @@
 // Author: Asanga Rimal
 //
 // I keep a vector so "view all" stays in facilities.txt order.
-// The hash table is only for ID search. Searching does not walk the vector.
+// ID search uses the hash table. Name and category search walk the vector.
 
 #ifndef FACILITYDATABASE_H
 #define FACILITYDATABASE_H
@@ -31,6 +31,16 @@ public:
 
     // Trims the typed ID, uppercases it, then asks the hash table.
     void searchById(const string& rawId) const;
+
+    // Partial name match, ignoring case and outer spaces. File order.
+    // A full name still matches, because the whole name is part of itself.
+    void searchByName(const string& rawName) const;
+
+    // Whole category only, ignoring case and outer spaces. File order.
+    void searchByCategory(const string& rawCategory) const;
+
+    // Groups categories ignoring case. Uses the first spelling we accepted.
+    void displayCategoryReport() const;
 
     int getCount() const;
     int getHashCapacity() const;

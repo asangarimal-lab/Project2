@@ -83,13 +83,21 @@ void printMenu() {
     cout << "Smart Campus Menu" << endl;
     cout << "1. View all facilities" << endl;
     cout << "2. Search facility by ID" << endl;
-    cout << "3. View campus graph" << endl;
-    cout << "4. Display graph counts and degrees" << endl;
-    cout << "5. Find reachable buildings (BFS)" << endl;
-    cout << "6. Add department" << endl;
-    cout << "7. Search department" << endl;
-    cout << "8. Display department hierarchy" << endl;
-    cout << "9. Run preorder traversal" << endl;
+    cout << "3. Search facility by name" << endl;
+    cout << "4. Search facility by category" << endl;
+    cout << "5. View campus graph" << endl;
+    cout << "6. Display graph counts and degrees" << endl;
+    cout << "7. Find reachable buildings (BFS)" << endl;
+    cout << "8. Find shortest path (BFS)" << endl;
+    cout << "9. Add department" << endl;
+    cout << "10. Search department" << endl;
+    cout << "11. Display department hierarchy" << endl;
+    cout << "12. Preorder traversal" << endl;
+    cout << "13. Postorder traversal" << endl;
+    cout << "14. Level-order traversal" << endl;
+    cout << "15. Department statistics" << endl;
+    cout << "16. Facility category report" << endl;
+    cout << "17. Graph connectivity report" << endl;
     cout << "0. Exit" << endl;
     cout << "Enter choice: ";
 }
@@ -108,13 +116,31 @@ bool readChoice(const string& raw, int& choice) {
             return false;
         }
         value = value * 10 + (text[i] - '0');
-        // Menu choices are 0 through 9. Anything bigger is just invalid.
-        if (value > 9) {
+        // Final menu is 0 through 17. Anything bigger is just invalid.
+        if (value > 17) {
             return false;
         }
     }
     choice = value;
     return true;
+}
+
+void searchFacilityByName(const FacilityDatabase& facilities) {
+    cout << "Enter facility name: ";
+    string rawName;
+    if (!getline(cin, rawName)) {
+        return;
+    }
+    facilities.searchByName(rawName);
+}
+
+void searchFacilityByCategory(const FacilityDatabase& facilities) {
+    cout << "Enter category: ";
+    string rawCategory;
+    if (!getline(cin, rawCategory)) {
+        return;
+    }
+    facilities.searchByCategory(rawCategory);
 }
 
 void searchFacilityById(const FacilityDatabase& facilities) {
@@ -234,19 +260,31 @@ int main(int argc, char* argv[]) {
         } else if (choice == 2) {
             searchFacilityById(facilities);
         } else if (choice == 3) {
-            graph.displayGraph();
+            searchFacilityByName(facilities);
         } else if (choice == 4) {
-            graph.displayCountsAndDegrees();
+            searchFacilityByCategory(facilities);
         } else if (choice == 5) {
-            findReachableBuildings(graph);
+            graph.displayGraph();
         } else if (choice == 6) {
-            addDepartment(departments);
+            graph.displayCountsAndDegrees();
         } else if (choice == 7) {
-            searchDepartment(departments);
+            findReachableBuildings(graph);
         } else if (choice == 8) {
-            departments.displayHierarchy();
+            cout << "Shortest path is not available yet." << endl;
         } else if (choice == 9) {
+            addDepartment(departments);
+        } else if (choice == 10) {
+            searchDepartment(departments);
+        } else if (choice == 11) {
+            departments.displayHierarchy();
+        } else if (choice == 12) {
             departments.displayPreorder();
+        } else if (choice == 13 || choice == 14 || choice == 15) {
+            cout << "That department option is not available yet." << endl;
+        } else if (choice == 16) {
+            facilities.displayCategoryReport();
+        } else if (choice == 17) {
+            cout << "Graph connectivity report is not available yet." << endl;
         } else if (choice == 0) {
             running = false;
         } else {
