@@ -44,12 +44,12 @@ The data directory is optional. If you leave it off, the program reads data/.
     ./campus testdata/department-invalid
 
 Menu
-This branch uses the Final menu numbers.
-1 view facilities. 2 search by ID. 3 search by name. 4 search by category.
-5, 6, and 7 are the graph options. 16 is the facility category report.
-9 through 12 are the department options that are already built.
-8, 13, 14, 15, and 17 are Final options still to be added.
-0 exits.
-Type a full line at every prompt. Names and IDs can include spaces.
-A blank line, a word, or a number that is not on the menu prints an error
-and shows the menu again.
+1 and 2 are the facility options. 3 and 4 are the name and category searches.
+5, 6 And 7 are the graph options: view the graph, show counts and degrees and find buildings (BFS).
+8 finds the shortest path (BFS). 9 through 12 are the department options: add, search, hierarchy, and preorder.
+16 is the facility category report. 17 is the graph connectivity report.
+13, 14 and 15 are still to be added.
+0 Exits.
+Type a line at every prompt. Names and IDs can include spaces.
+A blank line, a word or a number that is not, on the menu prints an error
+Shows the menu again.
