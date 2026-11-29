@@ -5,8 +5,32 @@
 #include "FacilityDatabase.h"
 #include "StringUtil.h"
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 using namespace std;
+
+// True when part shows up inside text, ignoring letter case.
+// "room" matches "Main Reading Room" and also "Room 101".
+static bool containsIgnoreCase(const string& text, const string& part) {
+    string haystack = toUpper(text);
+    string needle = toUpper(part);
+    if (needle.empty() || needle.size() > haystack.size()) {
+        return false;
+    }
+    for (int i = 0; i + (int)needle.size() <= (int)haystack.size(); i++) {
+        bool same = true;
+        for (int j = 0; j < (int)needle.size(); j++) {
+            if (haystack[i + j] != needle[j]) {
+                same = false;
+                break;
+            }
+        }
+        if (same) {
+            return true;
+        }
+    }
+    return false;
+}
 
 // ID has to look like F001. Already uppercased before this check.
 // F00A, 004, and F0001 all fail here.
@@ -154,6 +178,99 @@ void FacilityDatabase::searchById(const string& rawId) const {
     cout << "Found: ";
     found->display();
     cout << endl;
+}
+
+// Walks the vector on purpose. Name search is not the hash table.
+// ID lookup still goes through the table.
+void FacilityDatabase::searchByName(const string& rawName) const {
+    string name = trim(rawName);
+    if (name.empty()) {
+        cout << "Error: facility name cannot be blank." << endl;
+        return;
+    }
+
+    int matches = 0;
+    for (int i = 0; i < (int)facilities.size(); i++) {
+        if (containsIgnoreCase(facilities[i].getName(), name)) {
+            facilities[i].display();
+            cout << endl;
+            matches++;
+        }
+    }
+
+    if (matches == 0) {
+        cout << "No facilities matched that name." << endl;
+    }
+    cout << "Matches: " << matches << endl;
+}
+
+// Exact category, aside from case and spaces around the word.
+// "Lab" does not match "Computer Lab".
+void FacilityDatabase::searchByCategory(const string& rawCategory) const {
+    string category = trim(rawCategory);
+    if (category.empty()) {
+        cout << "Error: category cannot be blank." << endl;
+        return;
+    }
+
+    int matches = 0;
+    for (int i = 0; i < (int)facilities.size(); i++) {
+        if (equalsIgnoreCase(facilities[i].getCategory(), category)) {
+            facilities[i].display();
+            cout << endl;
+            matches++;
+        }
+    }
+
+    if (matches == 0) {
+        cout << "No facilities matched that category." << endl;
+    }
+    cout << "Matches: " << matches << endl;
+}
+
+// One decimal, computed from the loaded count. Nothing here is hard-coded.
+static void printOneDecimal(double value) {
+    cout << fixed << setprecision(1) << value;
+}
+
+void FacilityDatabase::displayCategoryReport() const {
+    if (facilities.empty()) {
+        cout << "No facilities are available." << endl;
+        cout << "Total: 0" << endl;
+        return;
+    }
+
+    vector<string> categoryNames;
+    vector<int> categoryCounts;
+
+    for (int i = 0; i < (int)facilities.size(); i++) {
+        string category = facilities[i].getCategory();
+        int found = -1;
+        for (int g = 0; g < (int)categoryNames.size(); g++) {
+            if (equalsIgnoreCase(categoryNames[g], category)) {
+                found = g;
+                break;
+            }
+        }
+        if (found == -1) {
+            categoryNames.push_back(category);
+            categoryCounts.push_back(1);
+        } else {
+            categoryCounts[found]++;
+        }
+    }
+
+    int total = (int)facilities.size();
+    cout << "Facility category report" << endl;
+    for (int g = 0; g < (int)categoryNames.size(); g++) {
+        double percent = (categoryCounts[g] * 100.0) / total;
+        cout << categoryNames[g] << ": " << categoryCounts[g] << " (";
+        printOneDecimal(percent);
+        cout << "%)" << endl;
+    }
+    cout << "Total: " << total << " (";
+    printOneDecimal((total * 100.0) / total);
+    cout << "%)" << endl;
 }
 
 int FacilityDatabase::getCount() const {

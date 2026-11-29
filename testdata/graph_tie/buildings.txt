@@ -1,0 +1,5 @@
+Start Hall
+North Path
+South Path
+End Hall
+Far Annex
