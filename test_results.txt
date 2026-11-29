@@ -146,3 +146,19 @@ Expected: Cannot-open-file error; 0 accepted, 0 rejected;
 menu remains usable and option 8 reports an empty tree
 Actual: Not yet recorded
 Result: NOT CONFIRMED
+
+Department tree final-feature tests — Anugrah
+
+Sample data:
+- Postorder traversal: passed. Children appeared before their parents.
+- Level-order traversal: passed. Departments appeared level by level.
+- Statistics: passed. Total 7, leaves 4, height 2.
+
+Empty department tree:
+- Postorder and level-order: passed. Both displayed an empty-tree message.
+- Statistics: passed. Total 0, leaves 0, height N/A.
+
+Root-only department tree:
+- Added University without a parent prompt: passed.
+- Postorder and level-order: passed. Both displayed University.
+- Statistics: passed. Total 1, leaves 1, height 0.

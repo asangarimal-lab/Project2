@@ -25,3 +25,11 @@ Added DepartmentTree.cpp to the Makefile.
 
 Created department test data and recorded testing results in
 test_results.txt.
+Anugrah — Individual Reflection
+
+I developed features for the department general tree, including postorder
+traversal, level-order traversal, and department statistics. I tested these
+features using the provided department data, an empty tree, and a tree with
+only a root node. I reviewed the menu code in main.cpp while connecting the
+department features. I fixed an issue where choosing option 0 did not exit
+the menu because the exit branch did not set running to false.

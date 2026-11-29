@@ -1,5 +1,6 @@
 #include <fstream>
 #include <iostream>
+#include <queue>
 #include "DepartmentTree.h"
 #include "StringUtil.h"
 using namespace std;
@@ -226,4 +227,108 @@ void DepartmentTree::displayPreorder() const {
     bool first = true;
     printPreorder(root, first);
     cout << endl;
+}
+
+// Visits each child subtree before displaying the current department.
+void DepartmentTree::printPostorder(Node* node, bool& first) const {
+    for (size_t i = 0; i < node->children.size(); i++) {
+        printPostorder(node->children[i], first);
+    }
+
+    if (!first) {
+        cout << " -> ";
+    }
+
+    cout << node->name;
+    first = false;
+}
+
+// Displays the postorder sequence, or a message if the tree is empty.
+void DepartmentTree::displayPostorder() const {
+    if (isEmpty()) {
+        cout << "Department tree is empty." << endl;
+        return;
+    }
+
+    bool first = true;
+    printPostorder(root, first);
+    cout << endl;
+}
+// Displays departments level by level, keeping sibling insertion order.
+void DepartmentTree::displayLevelOrder() const {
+    if (isEmpty()) {
+        cout << "Department tree is empty." << endl;
+        return;
+    }
+
+    queue<Node*> pending;
+    pending.push(root);
+    bool first = true;
+
+    while (!pending.empty()) {
+        Node* current = pending.front();
+        pending.pop();
+
+        if (!first) {
+            cout << " -> ";
+        }
+
+        cout << current->name;
+        first = false;
+
+        for (size_t i = 0; i < current->children.size(); i++) {
+            pending.push(current->children[i]);
+        }
+    }
+
+    cout << endl;
+}
+
+// Collects statistics by visiting every department once.
+void DepartmentTree::collectStatistics(
+    Node* node, int depth, int& total, int& leaves,
+    int& height, size_t& maxChildren) const {
+
+    total++;
+
+    if (node->children.empty()) {
+        leaves++;
+    }
+
+    if (depth > height) {
+        height = depth;
+    }
+
+    if (node->children.size() > maxChildren) {
+        maxChildren = node->children.size();
+    }
+
+    for (size_t i = 0; i < node->children.size(); i++) {
+        collectStatistics(node->children[i], depth + 1, total,
+                          leaves, height, maxChildren);
+    }
+}
+
+// Displays statistics calculated from the current department tree.
+void DepartmentTree::displayStatistics() const {
+    if (isEmpty()) {
+        cout << "Department tree is empty." << endl;
+        cout << "Total departments: 0" << endl;
+        cout << "Leaves: 0" << endl;
+        cout << "Height: N/A" << endl;
+        cout << "Maximum children: 0" << endl;
+        return;
+    }
+
+    int total = 0;
+    int leaves = 0;
+    int height = 0;
+    size_t maxChildren = 0;
+
+    collectStatistics(root, 0, total, leaves, height, maxChildren);
+
+    cout << "Total departments: " << total << endl;
+    cout << "Leaves: " << leaves << endl;
+    cout << "Height: " << height << endl;
+    cout << "Maximum children: " << maxChildren << endl;
 }

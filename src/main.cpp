@@ -89,6 +89,9 @@ void printMenu() {
     cout << "7. Search department" << endl;
     cout << "8. Display department hierarchy" << endl;
     cout << "9. Run preorder traversal" << endl;
+    cout << "10. Run postorder traversal" << endl;
+cout << "11. Run level-order traversal" << endl;
+cout << "12. Display department statistics" << endl;
     cout << "0. Exit" << endl;
     cout << "Enter choice: ";
 }
@@ -107,8 +110,8 @@ bool readChoice(const string& raw, int& choice) {
             return false;
         }
         value = value * 10 + (text[i] - '0');
-        // Menu choices are 0 through 9. Anything bigger is just invalid.
-        if (value > 9) {
+// Accept menu choices from 0 through 12.
+if (value > 12) {
             return false;
         }
     }
@@ -198,7 +201,7 @@ int main(int argc, char* argv[]) {
 
 departments.loadFromFile(joinPath(dataDir, "departments.txt"));
 
-bool running = true;
+    bool running = true;
     while (running) {
         printMenu();
         string line;
@@ -226,6 +229,12 @@ bool running = true;
             departments.displayHierarchy();
         } else if (choice == 9) {
             departments.displayPreorder();
+        } else if (choice == 10) {
+            departments.displayPostorder();
+        } else if (choice == 11) {
+            departments.displayLevelOrder();
+        } else if (choice == 12) {
+            departments.displayStatistics();
         } else if (choice == 0) {
             running = false;
         } else {
