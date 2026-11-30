@@ -50,6 +50,13 @@ View graph: lists the buildings and their neighbors, or (no connections) if the 
 BFS reachability
 For the menu option BFS reachability, the starting building is requested. If the building name is unknown, an error message is printed and the menu is displayed again. The BFS is implemented using a std::queue and a vector<bool> visited. The building is marked as visited when it is put into the queue, not when it is taken out of the queue. So, a building is never put into the queue twice. Another vector is used to store the distance in connections from the starting building. This is the distance of the building from which the current building was reached, plus one. The buildings are printed in the order that they are removed from the queue, each with its distance from the starting building. Finally, the program prints the number of buildings that are reachable from the starting building, in the form “Reachable: X of Y buildings”. The starting building is at distance 0 from itself and is thus always reachable from itself. Buildings in other connected components are never reached.
 
-Same graph for later features
-Display, counts, and BFS all use the same adjList. The Final shortest path and
-the connectivity report can reuse it too.
+Shortest path
+BFS with a cameFrom vector; walk back from the destination, then reverse.
+Ties follow neighbor order. Unknown buildings, same building, and no route are handled.
+
+Connectivity report
+Finds the highest degree, lists every tie, and lists isolated buildings or None.
+Components are counted by starting a new BFS from each unvisited building.
+
+Same graph
+Display, counts, BFS, shortest path, and the report all use the same adjList.
