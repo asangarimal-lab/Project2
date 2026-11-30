@@ -5,10 +5,35 @@
 #include "FacilityDatabase.h"
 #include "StringUtil.h"
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 using namespace std;
 
-// True for F followed by exactly three digits. The ID must already be uppercase.
+// True when part shows up inside text, ignoring letter case.
+// "room" matches "Main Reading Room" and also "Room 101".
+static bool containsIgnoreCase(const string& text, const string& part) {
+    string haystack = toUpper(text);
+    string needle = toUpper(part);
+    if (needle.empty() || needle.size() > haystack.size()) {
+        return false;
+    }
+    for (int i = 0; i + (int)needle.size() <= (int)haystack.size(); i++) {
+        bool same = true;
+        for (int j = 0; j < (int)needle.size(); j++) {
+            if (haystack[i + j] != needle[j]) {
+                same = false;
+                break;
+            }
+        }
+        if (same) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// ID has to look like F001. Already uppercased before this check.
+// F00A, 004, and F0001 all fail here.
 static bool isValidId(const string& id) {
     if (id.size() != 4) {
         return false;
@@ -24,7 +49,8 @@ static bool isValidId(const string& id) {
     return true;
 }
 
-// Finds the buildings.txt spelling for this name, or "" if it was never accepted.
+// "library" should match the Library line from buildings.txt.
+// I return that original spelling, or "" if the building was never accepted.
 static string canonicalBuilding(const vector<string>& buildings, const string& name) {
     for (int i = 0; i < (int)buildings.size(); i++) {
         if (equalsIgnoreCase(buildings[i], name)) {
@@ -37,8 +63,9 @@ static string canonicalBuilding(const vector<string>& buildings, const string& n
 FacilityDatabase::FacilityDatabase() {
 }
 
-// Validates one file. Check order matches the project notes:
-// field count, empty fields, ID format, unknown building, then duplicate.
+// One bad line should not stop the rest of the file.
+// I check field count first, then empty fields, then the ID, then the
+// building, then a duplicate ID. Whichever fails first is the warning I print.
 void FacilityDatabase::loadFromFile(const string& path, const vector<string>& buildings) {
     string label = "facilities.txt";
     ifstream input(path.c_str());
@@ -61,7 +88,7 @@ void FacilityDatabase::loadFromFile(const string& path, const vector<string>& bu
         if (trimmed.empty()) {
             continue;
         }
-        // A comment is only a line whose first real character is #.
+        // "Room #5" is not a comment. Only a line that starts with # is.
         if (trimmed[0] == '#') {
             continue;
         }
@@ -99,8 +126,8 @@ void FacilityDatabase::loadFromFile(const string& path, const vector<string>& bu
             continue;
         }
 
-        // Name and category keep the spelling from this line.
-        // The building uses the spelling from buildings.txt.
+        // Keep the name and category as they were written.
+        // The building name comes from buildings.txt, not from this line's caps.
         Facility facility(id, fields[1], buildingName, fields[3]);
         if (!table.insert(facility)) {
             cout << "Warning: " << label << " line " << lineNumber
@@ -119,7 +146,7 @@ void FacilityDatabase::loadFromFile(const string& path, const vector<string>& bu
          << ", collisions " << table.getCollisionCount() << ")" << endl;
 }
 
-// File order, not hash-bucket order.
+// Walk the vector, not the chains. Bucket order is not file order.
 void FacilityDatabase::displayAll() const {
     if (facilities.empty()) {
         cout << "No facilities are loaded." << endl;
@@ -133,8 +160,8 @@ void FacilityDatabase::displayAll() const {
     cout << "Total facilities: " << facilities.size() << endl;
 }
 
-// Three outcomes: bad format, valid but missing, or found.
-// lookup uses the table. This function does not scan the vector.
+// Three answers: the ID is shaped wrong, it is a real ID we do not have,
+// or we found it. lookup() is the hash table, not a loop over facilities.
 void FacilityDatabase::searchById(const string& rawId) const {
     string id = toUpper(trim(rawId));
     if (!isValidId(id)) {
@@ -151,6 +178,99 @@ void FacilityDatabase::searchById(const string& rawId) const {
     cout << "Found: ";
     found->display();
     cout << endl;
+}
+
+// Walks the vector on purpose. Name search is not the hash table.
+// ID lookup still goes through the table.
+void FacilityDatabase::searchByName(const string& rawName) const {
+    string name = trim(rawName);
+    if (name.empty()) {
+        cout << "Error: facility name cannot be blank." << endl;
+        return;
+    }
+
+    int matches = 0;
+    for (int i = 0; i < (int)facilities.size(); i++) {
+        if (containsIgnoreCase(facilities[i].getName(), name)) {
+            facilities[i].display();
+            cout << endl;
+            matches++;
+        }
+    }
+
+    if (matches == 0) {
+        cout << "No facilities matched that name." << endl;
+    }
+    cout << "Matches: " << matches << endl;
+}
+
+// Exact category, aside from case and spaces around the word.
+// "Lab" does not match "Computer Lab".
+void FacilityDatabase::searchByCategory(const string& rawCategory) const {
+    string category = trim(rawCategory);
+    if (category.empty()) {
+        cout << "Error: category cannot be blank." << endl;
+        return;
+    }
+
+    int matches = 0;
+    for (int i = 0; i < (int)facilities.size(); i++) {
+        if (equalsIgnoreCase(facilities[i].getCategory(), category)) {
+            facilities[i].display();
+            cout << endl;
+            matches++;
+        }
+    }
+
+    if (matches == 0) {
+        cout << "No facilities matched that category." << endl;
+    }
+    cout << "Matches: " << matches << endl;
+}
+
+// One decimal, computed from the loaded count. Nothing here is hard-coded.
+static void printOneDecimal(double value) {
+    cout << fixed << setprecision(1) << value;
+}
+
+void FacilityDatabase::displayCategoryReport() const {
+    if (facilities.empty()) {
+        cout << "No facilities are available." << endl;
+        cout << "Total: 0" << endl;
+        return;
+    }
+
+    vector<string> categoryNames;
+    vector<int> categoryCounts;
+
+    for (int i = 0; i < (int)facilities.size(); i++) {
+        string category = facilities[i].getCategory();
+        int found = -1;
+        for (int g = 0; g < (int)categoryNames.size(); g++) {
+            if (equalsIgnoreCase(categoryNames[g], category)) {
+                found = g;
+                break;
+            }
+        }
+        if (found == -1) {
+            categoryNames.push_back(category);
+            categoryCounts.push_back(1);
+        } else {
+            categoryCounts[found]++;
+        }
+    }
+
+    int total = (int)facilities.size();
+    cout << "Facility category report" << endl;
+    for (int g = 0; g < (int)categoryNames.size(); g++) {
+        double percent = (categoryCounts[g] * 100.0) / total;
+        cout << categoryNames[g] << ": " << categoryCounts[g] << " (";
+        printOneDecimal(percent);
+        cout << "%)" << endl;
+    }
+    cout << "Total: " << total << " (";
+    printOneDecimal((total * 100.0) / total);
+    cout << "%)" << endl;
 }
 
 int FacilityDatabase::getCount() const {

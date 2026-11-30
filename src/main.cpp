@@ -2,18 +2,19 @@
 // Purpose: Load the data files and run the Milestone 1 menu.
 // Author: Asanga Rimal
 //
-// This branch covers facilities and the ID hash table.
-// Building names are loaded here because a facility has to name an accepted
-// building. Connections and the department tree are Sebastian's and Anugrah's
-// modules, so those menu options are not wired up yet.
+// This file loads buildings, connections, facilities, and departments in that
+// order, then runs the menu. Building names are loaded here because a facility
+// has to name an accepted building. The facility, graph, and department tree
+// work is done in their own classes.
 
 #include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
+#include "CampusGraph.h"
+#include "DepartmentTree.h"
 #include "FacilityDatabase.h"
 #include "StringUtil.h"
-#include "DepartmentTree.h"
 using namespace std;
 
 // Reads buildings.txt into names, using the spelling of the first good line.
@@ -82,16 +83,21 @@ void printMenu() {
     cout << "Smart Campus Menu" << endl;
     cout << "1. View all facilities" << endl;
     cout << "2. Search facility by ID" << endl;
-    cout << "3. View campus graph" << endl;
-    cout << "4. Display graph counts and degrees" << endl;
-    cout << "5. Find reachable buildings (BFS)" << endl;
-    cout << "6. Add department" << endl;
-    cout << "7. Search department" << endl;
-    cout << "8. Display department hierarchy" << endl;
-    cout << "9. Run preorder traversal" << endl;
-    cout << "10. Run postorder traversal" << endl;
-cout << "11. Run level-order traversal" << endl;
-cout << "12. Display department statistics" << endl;
+    cout << "3. Search facility by name" << endl;
+    cout << "4. Search facility by category" << endl;
+    cout << "5. View campus graph" << endl;
+    cout << "6. Display graph counts and degrees" << endl;
+    cout << "7. Find reachable buildings (BFS)" << endl;
+    cout << "8. Find shortest path (BFS)" << endl;
+    cout << "9. Add department" << endl;
+    cout << "10. Search department" << endl;
+    cout << "11. Display department hierarchy" << endl;
+    cout << "12. Preorder traversal" << endl;
+    cout << "13. Postorder traversal" << endl;
+    cout << "14. Level-order traversal" << endl;
+    cout << "15. Department statistics" << endl;
+    cout << "16. Facility category report" << endl;
+    cout << "17. Graph connectivity report" << endl;
     cout << "0. Exit" << endl;
     cout << "Enter choice: ";
 }
@@ -110,13 +116,31 @@ bool readChoice(const string& raw, int& choice) {
             return false;
         }
         value = value * 10 + (text[i] - '0');
-// Accept menu choices from 0 through 12.
-if (value > 12) {
+        // Final menu is 0 through 17. Anything bigger is just invalid.
+        if (value > 17) {
             return false;
         }
     }
     choice = value;
     return true;
+}
+
+void searchFacilityByName(const FacilityDatabase& facilities) {
+    cout << "Enter facility name: ";
+    string rawName;
+    if (!getline(cin, rawName)) {
+        return;
+    }
+    facilities.searchByName(rawName);
+}
+
+void searchFacilityByCategory(const FacilityDatabase& facilities) {
+    cout << "Enter category: ";
+    string rawCategory;
+    if (!getline(cin, rawCategory)) {
+        return;
+    }
+    facilities.searchByCategory(rawCategory);
 }
 
 void searchFacilityById(const FacilityDatabase& facilities) {
@@ -131,6 +155,7 @@ void searchFacilityById(const FacilityDatabase& facilities) {
     }
     facilities.searchById(rawId);
 }
+
 void addDepartment(DepartmentTree& departments) {
     cout << "Enter department name: ";
 
@@ -179,6 +204,45 @@ void searchDepartment(const DepartmentTree& departments) {
     departments.searchDepartment(name);
 }
 
+// Asks for a start building, then runs BFS from it.
+void findReachableBuildings(const CampusGraph& graph) {
+    cout << "Enter starting building: ";
+    string startName;
+    if (!getline(cin, startName)) {
+        return;
+    }
+    if (trim(startName).empty()) {
+        cout << "Error: building name cannot be blank." << endl;
+        return;
+    }
+    graph.bfsReachable(startName);
+}
+
+// Asks for a start and a destination, then finds the shortest route.
+void findShortestPath(const CampusGraph& graph) {
+    cout << "Enter starting building: ";
+    string startName;
+    if (!getline(cin, startName)) {
+        return;
+    }
+    if (trim(startName).empty()) {
+        cout << "Error: building name cannot be blank." << endl;
+        return;
+    }
+
+    cout << "Enter destination building: ";
+    string destName;
+    if (!getline(cin, destName)) {
+        return;
+    }
+    if (trim(destName).empty()) {
+        cout << "Error: building name cannot be blank." << endl;
+        return;
+    }
+
+    graph.shortestPath(startName, destName);
+}
+
 int main(int argc, char* argv[]) {
     // Default folder is data/. Example: ./campus testdata/collision
     string dataDir = "data";
@@ -188,18 +252,19 @@ int main(int argc, char* argv[]) {
 
     vector<string> buildings;
     FacilityDatabase facilities;
+    CampusGraph graph;
     DepartmentTree departments;
 
     // Required load order starts with buildings, then connections,
-    // then facilities, then departments. Connections and departments
-    // are loaded by the other modules when those branches are merged.
+    // then facilities, then departments.
     loadBuildings(joinPath(dataDir, "buildings.txt"), buildings);
 
-    // Sebastian: load connections into CampusGraph here.
+    graph.setBuildings(buildings);
+    graph.loadConnections(joinPath(dataDir, "connections.txt"));
 
     facilities.loadFromFile(joinPath(dataDir, "facilities.txt"), buildings);
 
-departments.loadFromFile(joinPath(dataDir, "departments.txt"));
+    departments.loadFromFile(joinPath(dataDir, "departments.txt"));
 
     bool running = true;
     while (running) {
@@ -219,22 +284,36 @@ departments.loadFromFile(joinPath(dataDir, "departments.txt"));
             facilities.displayAll();
         } else if (choice == 2) {
             searchFacilityById(facilities);
-        } else if (choice == 3 || choice == 4 || choice == 5) {
-            cout << "Campus graph module is not available yet." << endl;
+        } else if (choice == 3) {
+            searchFacilityByName(facilities);
+        } else if (choice == 4) {
+            searchFacilityByCategory(facilities);
+        } else if (choice == 5) {
+            graph.displayGraph();
         } else if (choice == 6) {
-            addDepartment(departments);
+            graph.displayCountsAndDegrees();
         } else if (choice == 7) {
-            searchDepartment(departments);
+            findReachableBuildings(graph);
         } else if (choice == 8) {
-            departments.displayHierarchy();
+            findShortestPath(graph);
         } else if (choice == 9) {
-            departments.displayPreorder();
+            addDepartment(departments);
         } else if (choice == 10) {
-            departments.displayPostorder();
+            searchDepartment(departments);
         } else if (choice == 11) {
-            departments.displayLevelOrder();
+            departments.displayHierarchy();
         } else if (choice == 12) {
-            departments.displayStatistics();
+            departments.displayPreorder();
+} else if (choice == 13) {
+    departments.displayPostorder();
+} else if (choice == 14) {
+    departments.displayLevelOrder();
+} else if (choice == 15) {
+    departments.displayStatistics();
+        } else if (choice == 16) {
+            facilities.displayCategoryReport();
+        } else if (choice == 17) {
+            graph.connectivityReport();
         } else if (choice == 0) {
             running = false;
         } else {

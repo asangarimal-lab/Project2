@@ -1,0 +1,5 @@
+Hub One|Spoke A
+Hub One|Spoke B
+Hub One|Hub Two
+Hub Two|Spoke B
+Hub Two|Spoke C
