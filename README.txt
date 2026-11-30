@@ -23,6 +23,10 @@ testdata/    our own test directories
     department-empty/   empty departments.txt
     department-invalid/ bad department lines
     department-missing/ departments.txt is absent
+    categories/      categories that differ only by capitalization
+    facility_edges/  whitespace, a lowercase ID, a # inside a name, a Windows line
+    graph_tie/       two equally short paths
+    graph_degree_tie/ two buildings tied for highest degree
 
 Build
 From the project root, on a CELL machine or locally:
@@ -42,6 +46,8 @@ The data directory is optional. If you leave it off, the program reads data/.
     ./campus testdata/bad
     ./campus testdata/graph_bad
     ./campus testdata/department-invalid
+    ./campus testdata/categories
+    ./campus testdata/facility_edges
 
 Menu
 1 and 2 are the facility options. 3 and 4 are the name and category searches.
@@ -49,7 +55,7 @@ Menu
 8 finds the shortest path (BFS). 9 through 12 are the department options: add, search, hierarchy, and preorder.
 16 is the facility category report. 17 is the graph connectivity report.
 13, 14 and 15 are still to be added.
-0 Exits.
+0 exits.
 Type a line at every prompt. Names and IDs can include spaces.
 A blank line, a word or a number that is not, on the menu prints an error
 Shows the menu again.

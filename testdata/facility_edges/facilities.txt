@@ -1,0 +1,9 @@
+# edge cases for facility search and the category report
+
+F001|Main Reading Room|Library|Library
+  f002  |  Room #5  |  library  |  classroom  
+F003|Room 101|Student Union|Classroom
+F004|Room 101|Gym|library
+f001|Should Not Replace|Library|Library
+F005||Library|Lab
+F006|Windows Desk|Gym|Recreation
