@@ -238,6 +238,20 @@ Expected: Both IDs find Computer Lab A. The graph lists Observatory as (no conne
 Actual: Those results printed. Load line still said capacity 11, entries 10, collisions 1.
 Result: Pass
 
+Test 27
+Description: [Final] Facility edge cases together: comment and blank lines, a lowercase ID, spaces around fields, a # inside a name, a Windows line, an empty field, a duplicate ID, same-name facilities, and categories that differ only by case.
+Input: ./campus testdata/facility_edges. Option 1. Option 2 with f002. Option 3 with "Room #5", "ROOM 101", "  room  ", and a blank line. Option 4 with "  CLASSROOM  " and library. Option 16.
+Expected: 5 accepted, 2 rejected. The duplicate f001 does not replace Main Reading Room. F002 is stored as F002 with name Room #5, building Library, and category classroom. ROOM 101 matches 2. "  room  " matches 4. CLASSROOM matches F002 and F003. library matches F001 and F004. The report keeps the first spelling classroom, groups library with Library, and prints 40.0%, 40.0%, and 20.0% with total 5 (100.0%).
+Actual: Warnings on facilities.txt lines 7 and 8. Summary 5 accepted, 2 rejected. "Should Not Replace" was not stored. f002 found Room #5. Name and category counts matched. Report printed Library: 2 (40.0%), classroom: 2 (40.0%), Recreation: 1 (20.0%), Total: 5 (100.0%).
+Result: Pass
+
+Test 28
+Description: [Final] Padded sample searches still work next to the finished graph options.
+Input: ./campus data. Option 3 with "  Room 101  ". Option 4 with "  classroom  ". Option 8 with Library then Gym. Option 17. Option 13.
+Expected: Room 101 matches 2. classroom matches 3. Shortest path is Library, Student Union, Gym, 2 connections. Connectivity report shows Student Union at degree 3, Observatory isolated, and 2 components. Option 13 is still waiting on the department final features.
+Actual: Those facility and graph results printed. Option 13 printed "That department option is not available yet."
+Result: Pass
+
 Final graph tests, run on feature/sebastian-final-graph.
 The Final menu numbers are in effect: view graph is 5, counts and degrees are 6,
 BFS reachability is 7, shortest path is 8, and the connectivity report is 17.

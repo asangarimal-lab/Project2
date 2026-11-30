@@ -9,7 +9,8 @@ and loading buildings.txt so facility records can be checked against
 accepted building names.
 Test data: testdata/collision and testdata/bad.
 Final: name search, category search, and the facility category report
-(menu options 3, 4, and 16). Test data: testdata/categories.
+(menu options 3, 4, and 16). Test data: testdata/categories
+and testdata/facility_edges.
 
 Sebastian
 
