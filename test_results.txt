@@ -319,3 +319,9 @@ Department tests repeated after merging current main — Anugrah
 - Missing file: testdata/department-missing reported that
   departments.txt could not be opened, showed 0 accepted and
   0 rejected, and option 11 reported an empty tree. PASS.
+  Empty and root-only tests repeated after merging current main:
+- Options 13 and 14 reported an empty tree; option 15 showed
+  total 0, leaves 0, height N/A. PASS.
+- Added University without a parent prompt. Options 13 and 14
+  displayed University; option 15 showed total 1, leaves 1,
+  height 0. PASS.
