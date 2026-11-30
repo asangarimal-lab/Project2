@@ -52,9 +52,9 @@ The data directory is optional. If you leave it off, the program reads data/.
 Menu
 1 and 2 are the facility options. 3 and 4 are the name and category searches.
 5, 6 And 7 are the graph options: view the graph, show counts and degrees and find buildings (BFS).
-8 finds the shortest path (BFS). 9 through 12 are the department options: add, search, hierarchy, and preorder.
+8 finds the shortest path (BFS). 9 adds a department, 10 searches, 11 shows the hierarchy, and 12 runs preorder.
+13 is postorder, 14 is level-order, and 15 is department statistics.
 16 is the facility category report. 17 is the graph connectivity report.
-13, 14 and 15 are still to be added.
 0 exits.
 Type a line at every prompt. Names and IDs can include spaces.
 A blank line, a word or a number that is not, on the menu prints an error

@@ -304,12 +304,12 @@ int main(int argc, char* argv[]) {
             departments.displayHierarchy();
         } else if (choice == 12) {
             departments.displayPreorder();
-} else if (choice == 13) {
-    departments.displayPostorder();
-} else if (choice == 14) {
-    departments.displayLevelOrder();
-} else if (choice == 15) {
-    departments.displayStatistics();
+        } else if (choice == 13) {
+            departments.displayPostorder();
+        } else if (choice == 14) {
+            departments.displayLevelOrder();
+        } else if (choice == 15) {
+            departments.displayStatistics();
         } else if (choice == 16) {
             facilities.displayCategoryReport();
         } else if (choice == 17) {
